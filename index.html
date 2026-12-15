@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quanto custa um ponto</title>
+<meta name="description" content="Finanças x desempenho no Brasileirão: quanto o gasto com futebol explica os pontos, quem rende acima do que gasta e se as SAFs são mais eficientes.">
+<meta name="claude:search" content="Finanças contra desempenho dos clubes da Série A de 2020 a 2026: quanto o custo com futebol explica os pontos, custo por ponto de cada clube, quem rende acima ou abaixo do que gasta, comparação entre SAFs e clubes associativos e a trajetória financeira de cada SAF. Dados da Sports Value e do Transfermarkt. Parecido com análises de eficiência de folha salarial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1210;--surface:#141d1a;--line:#26332e;--fg:#eaf1ee;--muted:#9bada6;--accent:#43c493;--hot:#ff8f6b;--warn:#f2c14e;
+--saf:#6ea8ff;--assoc:#c9d4cf;--emp:#f2c14e;
+--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.topo{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);padding-top:18px}
+.topo a{color:var(--muted);text-decoration:none}
+header h1{font-size:clamp(34px,5vw,52px);max-width:24ch;margin-top:18px}
+header p,.intro{color:var(--muted);max-width:68ch;margin:12px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:22px}
+.kpis b{display:block;font:700 44px/1 var(--display)}
+.kpis span{font-size:14px;color:var(--muted);max-width:28ch;display:block}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);margin-top:26px;align-items:start}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+@media(max-width:900px){.hero,.duas{grid-template-columns:minmax(0,1fr)}}
+.painel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.painel h3{font-size:24px}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+.botoes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.botoes button{font:600 15px var(--body);min-height:40px;min-width:56px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.botoes button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible,select:focus-visible,circle:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:4px 0 0}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px var(--body);fill:var(--muted)}
+.ponto{cursor:pointer}
+.info{min-height:48px;font-size:14px;margin-top:8px;color:var(--muted)}
+.info b{color:var(--fg)}
+.barras{display:grid;gap:2px}
+.br{display:grid;grid-template-columns:150px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:2px 0}
+.br .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.trilho{position:relative;height:16px}
+.trilho .bar{position:absolute;top:2px;height:12px;border-radius:3px}
+.trilho .zero{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--fg);opacity:.4}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px var(--body);color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--fg)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td.d{font-weight:600}
+.pos{color:var(--accent)}.neg{color:var(--hot)}.mut{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:20px}
+@media(max-width:400px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card h3{font-size:26px}
+.card .tot{display:flex;gap:24px;margin:8px 0 10px}
+.card .tot b{display:block;font:700 28px/1 var(--display)}
+.card .tot span{font-size:12px;color:var(--muted)}
+.card table{font-size:13px}
+.card td,.card th{padding:4px 4px;cursor:default}
+.card tr.saf td:first-child{box-shadow:inset 3px 0 var(--saf)}
+.card .obs{font-size:13px;color:var(--muted);margin:10px 0 0}
+.texto{max-width:72ch}
+.texto p,.texto li{margin:10px 0}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}td,th{padding:6px 4px}.esconde{display:none}.br{grid-template-columns:92px minmax(0,1fr) 54px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="topo"><a href="https://1921riuler.github.io/">@1921riuler</a><span id="atualizado"></span></div>
+  <h1 id="manchete">Quanto custa um ponto no Brasileirão</h1>
+  <p>O gasto com futebol (folha, direitos de imagem, amortização de atletas) comparado aos pontos de cada clube na Série A, de 2020 a 2025. O gasto é medido em relação à mediana dos rivais do mesmo ano, para descontar a inflação e o crescimento do mercado.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="hero">
+   <div class="painel">
+    <h3>Gasto contra pontos</h3>
+    <p class="sub">Cada ponto é um clube numa temporada. A linha é o que o gasto prevê: acima dela, o clube rendeu mais do que gastou.</p>
+    <div class="botoes" id="temporadas" role="group" aria-label="Destacar temporada"></div>
+    <div id="disp"></div>
+    <div class="legenda"><span><i style="background:var(--assoc)"></i>Associativo</span><span><i style="background:var(--saf)"></i>SAF</span><span><i style="background:var(--emp)"></i>Empresa (Bragantino)</span></div>
+    <div class="info" id="info" aria-live="polite">Passe o mouse ou toque num ponto para ver o clube.</div>
+   </div>
+   <div class="painel">
+    <h3>Custo por ponto em 2025</h3>
+    <p class="sub">Milhões de reais de custo com futebol para cada ponto conquistado na Série A de 2025.</p>
+    <div class="barras" id="cpp"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>2025: quem rendeu acima do que gastou</h2>
+  <p class="intro">Pontos esperados pelo gasto e a diferença para os pontos reais. Clique no cabeçalho para ordenar. O resultado financeiro é o superávit ou déficit do ano.</p>
+  <div class="scroll" style="margin-top:14px"><table id="t25"></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <div class="duas">
+   <div>
+    <h2>Eficiência média, 2020 a 2025</h2>
+    <p class="intro">Pontos acima ou abaixo do esperado pelo gasto, por temporada na Série A. Entre parênteses, quantas temporadas entram na média.</p>
+    <div class="barras" id="rank" style="margin-top:16px"></div>
+   </div>
+   <div>
+    <h2 id="saf-titulo">SAF rende mais por real gasto?</h2>
+    <div class="texto" id="saf-texto"></div>
+    <div class="painel" style="margin-top:14px">
+     <h3>Finanças de 2023 a 2025, somadas</h3>
+     <p class="sub">Os 20 clubes do relatório, estivessem na Série A ou não.</p>
+     <div class="scroll"><table id="fin"></table></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>As SAFs, ano a ano</h2>
+  <p class="intro">Receita, custo com futebol e resultado em R$ milhões. "Dif." é a diferença entre os pontos reais e os esperados pelo gasto; fica vazia nos anos fora da Série A e em 2019, antes da série de pontos. A faixa azul marca os anos sob a SAF.</p>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <div class="duas">
+   <div>
+    <h2>2026 previsto com o gasto de 2025</h2>
+    <p class="intro">O balanço de 2026 só sai em abril de 2027. Até lá, o gasto de 2025 é a melhor pista. Barras para a direita: o clube fez mais pontos do que esse gasto previa.</p>
+    <div class="barras" id="v26" style="margin-top:16px"></div>
+   </div>
+   <div class="texto" id="val"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap texto">
+  <h2>Como funciona</h2>
+  <p>O modelo é uma reta: <b>pontos = a + b × log2(custo relativo)</b>. O custo relativo é o custo com futebol do clube dividido pela mediana dos clubes da mesma Série A com dados. Usar o logaritmo faz com que dobrar o gasto valha o mesmo número de pontos para qualquer clube.</p>
+  <p>A eficiência é a diferença entre os pontos reais e os esperados. Ela mistura gestão, acerto nas contratações, calendário, lesões e sorte, por isso uma temporada isolada diz pouco. A média de várias temporadas diz mais.</p>
+  <h3 style="font-size:24px;margin-top:22px">Limitações</h3>
+  <ul>
+   <li>O relatório cobre 20 clubes. Em cada temporada, de 15 a 19 dos 20 da Série A têm dados; os outros ficam fora.</li>
+   <li>Nos anos de transição para a SAF, o número pode ser só o da SAF, sem o clube associativo.</li>
+   <li>O resultado financeiro tem itens que não são caixa: a baixa contábil de R$ 572 mi do Atlético-MG e os deságios da recuperação judicial do Vasco, ambos em 2025.</li>
+   <li>O ano de entrada na SAF é uma escolha: Bahia e Vasco concluíram a venda no meio da primeira temporada, e o Atlético-MG, entre 2023 e 2024.</li>
+  </ul>
+  <p>Código e dados: <a href="https://github.com/1921riuler/base-futebol-br/tree/main/analises/saf">base-futebol-br/analises/saf</a>. A base é documentada em <a href="https://1921riuler.github.io/base-futebol-br/">1921riuler.github.io/base-futebol-br</a>.</p>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">Finanças: Sports Value, <a href="https://www.sportsvalue.com.br/wp-content/uploads/2026/05/Financas-clubes-2025-Publicado-em-maio-de-2026-1.pdf">Finanças TOP 20 clubes brasileiros em 2025</a> (maio de 2026), valores nominais em R$. Pontos: Transfermarkt. Feito por <a href="https://1921riuler.github.io/">@1921riuler</a>.</div>
+</footer>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d = 1) => v == null ? '–' : v.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const sinal = (v, d = 1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), d);
+const cls = v => v == null ? 'mut' : v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+const COR = {SAF: 'var(--saf)', associativo: 'var(--assoc)', empresa: 'var(--emp)'};
+const COR_HEX = {SAF: '#6ea8ff', associativo: '#c9d4cf', empresa: '#f2c14e'};
+const ROTULO = {SAF: 'SAF', associativo: 'Associativo', empresa: 'Empresa'};
+const dataBR = s => s.split('-').reverse().join('/');
+let D, ano = 2025;
+
+function barras(el, linhas, {min, max, fmt, cor}) {
+  const x = v => (v - min) / (max - min) * 100;
+  el.innerHTML = linhas.map(l => {
+    const a = x(Math.min(0, l.v)), b = x(Math.max(0, l.v));
+    return `<div class="br"><span class="n" title="${esc(l.n)}">${l.dot ? `<span class="dot" style="background:${l.dot}"></span>` : ''}${esc(l.n)}</span>
+      <div class="trilho">${min < 0 ? `<span class="zero" style="left:${x(0)}%"></span>` : ''}<span class="bar" style="left:${a}%;width:${Math.max(b - a, .6)}%;background:${cor(l.v)}"></span></div>
+      <span class="v ${l.c || ''}">${fmt(l.v)}</span></div>`;
+  }).join('');
+}
+
+function disp() {
+  const W = 640, H = 380, l = 44, r = 14, t = 14, b = 40;
+  const xs = [-3, 2.2], ys = [10, 90];
+  const X = v => l + (v - xs[0]) / (xs[1] - xs[0]) * (W - l - r);
+  const Y = v => H - b - (v - ys[0]) / (ys[1] - ys[0]) * (H - t - b);
+  const m = D.modelo;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dispersão de custo relativo contra pontos, temporada ${ano} destacada">`;
+  for (let p = 20; p <= 90; p += 10) s += `<line x1="${l}" x2="${W - r}" y1="${Y(p)}" y2="${Y(p)}" stroke="#26332e"/><text x="${l - 8}" y="${Y(p) + 4}" text-anchor="end">${p}</text>`;
+  [[-3, '⅛×'], [-2, '¼×'], [-1, '½×'], [0, 'mediana'], [1, '2×'], [2, '4×']].forEach(([v, txt]) => {
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H - b}" stroke="#26332e"/><text x="${X(v)}" y="${H - b + 18}" text-anchor="middle">${txt}</text>`;
+  });
+  s += `<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle">custo com futebol em relação à mediana da temporada</text>`;
+  s += `<line x1="${X(xs[0])}" y1="${Y(m.a + m.b * xs[0])}" x2="${X(xs[1])}" y2="${Y(m.a + m.b * xs[1])}" stroke="#eaf1ee" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>`;
+  const pts = D.painel.slice().sort((p, q) => (p.temporada === ano) - (q.temporada === ano));
+  pts.forEach((p, i) => {
+    const on = p.temporada === ano, lx = Math.log2(p.custo_rel);
+    s += `<circle class="ponto" data-i="${D.painel.indexOf(p)}" cx="${X(lx)}" cy="${Y(p.pontos)}" r="${on ? 7 : 4.5}" fill="${COR_HEX[p.natureza]}" fill-opacity="${on ? .95 : .18}" stroke="${on ? '#0b1210' : 'none'}" stroke-width="1.5"${on ? ' tabindex="0"' : ''}><title>${esc(p.nome)} ${p.temporada}</title></circle>`;
+    if (on && Math.abs(p.residuo) >= 10) s += `<text x="${X(lx) + 9}" y="${Y(p.pontos) + 4}" style="fill:#eaf1ee">${esc(p.nome)}</text>`;
+  });
+  s += '</svg>';
+  $('disp').innerHTML = s;
+  $('disp').querySelectorAll('circle').forEach(c => {
+    const mostra = () => {
+      const p = D.painel[+c.dataset.i];
+      $('info').innerHTML = `<b>${esc(p.nome)} ${p.temporada}</b> (${ROTULO[p.natureza]}): custo de R$ ${num(p.custo, 0)} mi, ${num(p.custo_rel, 2)}× a mediana. ${p.pontos} pontos, ${num(p.esperado)} esperados: <span class="${cls(p.residuo)}">${sinal(p.residuo)}</span>.`;
+    };
+    c.addEventListener('mouseenter', mostra); c.addEventListener('focus', mostra); c.addEventListener('click', mostra);
+  });
+}
+
+function temporadas() {
+  const anos = D.modelo.temporadas;
+  $('temporadas').innerHTML = anos.map(a => `<button type="button" data-a="${a}" aria-pressed="${a === ano}">${a}</button>`).join('');
+  $('temporadas').querySelectorAll('button').forEach(bt => bt.addEventListener('click', () => {
+    ano = +bt.dataset.a;
+    $('temporadas').querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === bt));
+    disp();
+  }));
+}
+
+let ordem = {k: 'posicao', asc: true};
+function tabela25() {
+  const cols = [['nome', 'Clube'], ['natureza', 'Natureza'], ['posicao', 'Pos.'], ['custos_futebol', 'Custo (R$ mi)'], ['pontos', 'Pontos'],
+    ['esperado', 'Esperado'], ['residuo', 'Diferença'], ['custo_por_ponto', 'R$ mi/ponto'], ['resultado', 'Resultado (R$ mi)']];
+  const esconde = new Set(['natureza', 'esperado']);
+  const linhas = D.foto_2025.filter(f => f.serie_a).slice().sort((p, q) => {
+    const a = p[ordem.k], b = q[ordem.k];
+    const v = typeof a === 'string' ? a.localeCompare(b, 'pt') : a - b;
+    return ordem.asc ? v : -v;
+  });
+  $('t25').innerHTML = `<thead><tr>${cols.map(([k, n]) => `<th class="${esconde.has(k) ? 'esconde' : ''}" data-k="${k}" aria-sort="${ordem.k === k ? (ordem.asc ? 'ascending' : 'descending') : 'none'}">${n}${ordem.k === k ? (ordem.asc ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>` +
+    linhas.map(f => `<tr><td><span class="dot" style="background:${COR[f.natureza]}"></span>${esc(f.nome)}</td><td class="esconde">${ROTULO[f.natureza]}</td>
+      <td>${f.posicao}º</td><td>${num(f.custos_futebol, 0)}</td><td>${f.pontos}</td><td class="esconde">${num(f.esperado)}</td>
+      <td class="d ${cls(f.residuo)}">${sinal(f.residuo)}</td><td>${num(f.custo_por_ponto, 1)}</td><td class="${cls(f.resultado)}">${sinal(f.resultado, 0)}</td></tr>`).join('') + '</tbody>';
+  $('t25').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    ordem = {k, asc: ordem.k === k ? !ordem.asc : ['nome', 'natureza', 'posicao', 'custo_por_ponto'].includes(k)};
+    tabela25();
+  }));
+}
+
+function custoPorPonto() {
+  const l = D.foto_2025.filter(f => f.serie_a).sort((p, q) => q.custo_por_ponto - p.custo_por_ponto)
+    .map(f => ({n: f.nome, v: f.custo_por_ponto, dot: COR[f.natureza]}));
+  barras($('cpp'), l, {min: 0, max: Math.max(...l.map(x => x.v)), fmt: v => num(v, 1), cor: () => 'var(--warn)'});
+}
+
+function ranking() {
+  const l = D.ranking.map(r => ({n: `${r.nome} (${r.temporadas})`, v: r.residuo_medio, dot: COR[r.natureza], c: cls(r.residuo_medio)}));
+  const m = Math.max(...l.map(x => Math.abs(x.v)));
+  barras($('rank'), l, {min: -m, max: m, fmt: v => sinal(v), cor: v => v >= 0 ? 'var(--accent)' : 'var(--hot)'});
+}
+
+function saf() {
+  const s = D.saf_vs_associativo, f = D.financeiro_2023_2025;
+  $('saf-titulo').textContent = 'SAF não rende mais por real gasto';
+  $('saf-texto').innerHTML = `<p>Nas temporadas como SAF, os clubes fizeram em média <b>${sinal(s.diferenca)} ponto</b> em relação aos associativos, já descontado o que o gasto explica. A faixa de 90% vai de ${sinal(s.ic90[0])} a ${sinal(s.ic90[1])}: não dá para distinguir de zero. Sem o Fortaleza, que é uma SAF sem investidor externo, a diferença cai para ${sinal(s.sem_fortaleza.diferenca)}.</p>
+    <p>A diferença está no dinheiro. De 2023 a 2025, as SAFs gastaram <b>${num(f.SAF.custo_receita * 100, 0)}%</b> da receita com futebol e fecharam com margem de <b class="neg">${sinal(f.SAF.margem * 100, 0)}%</b>. Os associativos gastaram ${num(f.associativo.custo_receita * 100, 0)}% e tiveram margem de ${sinal(f.associativo.margem * 100, 0)}%. A SAF compra pontos com o dinheiro do investidor, mas cada real rende o mesmo.</p>`;
+  const linhas = [['SAF', f.SAF], ['Associativo', f.associativo], ['Empresa', f.empresa]];
+  $('fin').innerHTML = `<thead><tr><th>Natureza</th><th>Clubes</th><th>Receita</th><th>Custo/receita</th><th>Resultado</th><th>Margem</th></tr></thead><tbody>` +
+    linhas.map(([n, g]) => `<tr><td>${n}</td><td>${g.clubes}</td><td>${num(g.receita, 0)}</td><td>${num(g.custo_receita * 100, 0)}%</td><td class="${cls(g.resultado)}">${sinal(g.resultado, 0)}</td><td class="${cls(g.margem)}">${sinal(g.margem * 100, 0)}%</td></tr>`).join('') + '</tbody>';
+}
+
+function cards() {
+  $('cards').innerHTML = D.trajetorias.sort((a, b) => a.resultado_acumulado_saf - b.resultado_acumulado_saf).map(t => `
+    <article class="painel card">
+      <h3>${esc(t.nome)}</h3>
+      <p class="sub">SAF desde ${t.primeira_temporada_saf}. ${esc(t.controlador)}</p>
+      <div class="tot"><div><b class="${cls(t.resultado_acumulado_saf)}">${sinal(t.resultado_acumulado_saf, 0)}</b><span>resultado somado sob a SAF (R$ mi)</span></div>
+        <div><b>${num(t.custo_acumulado_saf, 0)}</b><span>custo com futebol somado (R$ mi)</span></div></div>
+      <table><thead><tr><th>Ano</th><th>Receita</th><th>Custo</th><th>Resultado</th><th>Pontos</th><th>Dif.</th></tr></thead><tbody>
+      ${t.anos.map(a => `<tr class="${a.ano >= t.primeira_temporada_saf ? 'saf' : ''}"><td>${a.ano}</td><td>${num(a.receita, 0)}</td><td>${num(a.custo, 0)}</td>
+        <td class="${cls(a.resultado)}">${sinal(a.resultado, 0)}</td><td>${a.serie_a ? a.pontos : `<span class="mut">${a.ano < 2020 ? 'sem dado' : 'Série B'}</span>`}</td><td class="${cls(a.residuo)}">${a.serie_a ? sinal(a.residuo) : ''}</td></tr>`).join('')}
+      </tbody></table>
+      ${t.observacao ? `<p class="obs">${esc(t.observacao)}.</p>` : ''}
+    </article>`).join('');
+}
+
+function validacao() {
+  const v = D.validacao_2026, c = D.comparacao.x_custo, rep = Object.values(v.repetir_por_temporada);
+  const l = v.clubes.map(x => ({n: D.foto_2025.find(f => f.clube === x.clube).nome, v: x.diferenca, c: cls(x.diferenca)}));
+  const m = Math.max(...l.map(x => Math.abs(x.v)));
+  barras($('v26'), l, {min: -m, max: m, fmt: x => sinal(x), cor: x => x >= 0 ? 'var(--accent)' : 'var(--hot)'});
+  $('val').innerHTML = `<h3 style="font-size:24px">O modelo acerta?</h3>
+    <p>Escondendo uma temporada inteira por vez, o gasto erra em média <b>${num(c.erro)} pontos</b> por clube, contra ${num(c.erro_media)} de quem chuta a média. A receita total prevê um pouco pior (${num(D.comparacao.x_receita.erro)}).</p>
+    <p>Em 2026, só com o gasto de 2025, o erro foi de ${num(v.erro_modelo)} pontos (${num(v.erro_media)} chutando a média). Juntando os pontos de 2025, caiu para ${num(v.combinado.erro)}.</p>
+    <p>Repetir a pontuação de 2025 errou só ${num(v.erro_repetir_2025)}, porque 2026 foi um ano atipicamente estável: de 2021 a 2025, repetir o ano anterior errou entre ${num(Math.min(...rep))} e ${num(Math.max(...rep))} pontos.</p>
+    <p>O gasto explica cerca de <b>${num(D.modelo.r2 * 100, 0)}%</b> da variação dos pontos. O resto é gestão, elenco, calendário e sorte.</p>`;
+}
+
+function manchete() {
+  const m = D.modelo, cpp = D.foto_2025.filter(f => f.serie_a).sort((a, b) => b.custo_por_ponto - a.custo_por_ponto);
+  $('manchete').textContent = `Dobrar o gasto vale ${num(m.b, 0)} pontos. O resto é gestão`;
+  const mir = D.foto_2025.find(f => f.clube === 'Mirassol FC');
+  $('kpis').innerHTML = [
+    [`${num(m.r2 * 100, 0)}%`, 'da variação dos pontos é explicada pelo gasto com futebol'],
+    [`R$ ${num(cpp[0].custo_por_ponto, 1)} mi`, `por ponto: o mais caro de 2025 (${cpp[0].nome})`],
+    [`R$ ${num(mir.custo_por_ponto, 1)} mi`, `por ponto: o Mirassol de 2025, ${mir.pontos} pontos e ${mir.posicao}º lugar`],
+    [sinal(D.saf_vs_associativo.diferenca), 'ponto por temporada das SAFs frente aos associativos, sem diferença detectável'],
+  ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+fetch('dados.json').then(r => r.json()).then(d => {
+  D = d;
+  $('atualizado').textContent = 'Atualizado em ' + dataBR(d.gerado_em);
+  manchete(); temporadas(); disp(); custoPorPonto(); tabela25(); ranking(); saf(); cards(); validacao();
+}).catch(() => { $('manchete').textContent = 'Não foi possível carregar os dados'; });
+</script>
+<script data-goatcounter="https://1921riuler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
