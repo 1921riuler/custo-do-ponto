@@ -315,7 +315,7 @@ function manchete() {
   ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
 }
 
-fetch('dados.json').then(r => r.json()).then(d => {
+fetch('dados.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
   D = d;
   $('atualizado').textContent = 'Atualizado em ' + dataBR(d.gerado_em);
   manchete(); temporadas(); disp(); custoPorPonto(); tabela25(); ranking(); saf(); cards(); validacao();
